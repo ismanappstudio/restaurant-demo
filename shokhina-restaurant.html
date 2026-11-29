@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shokhina — Fine Dining Experience</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+/* ============ RESET & BASE ============ */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0b2b22;
+  --bg-2:#0d352a;
+  --bg-3:#082018;
+  --cream:#f3ecdc;
+  --cream-dim:#b9c4b6;
+  --gold:#e2b06b;
+  --gold-soft:#caa26a;
+  --green:#7fb069;
+  --card:#10362b;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--cream);
+  font-family:'Poppins',sans-serif;
+  overflow-x:hidden;
+  cursor:default;
+}
+::selection{background:var(--gold);color:var(--bg-3)}
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:var(--bg-3)}
+::-webkit-scrollbar-thumb{background:#1e5240;border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:var(--gold-soft)}
+
+h1,h2,h3{font-family:'Playfair Display',serif}
+.script{font-family:'Great Vibes',cursive}
+
+/* subtle noise texture */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============ PRELOADER ============ */
+#loader{position:fixed;inset:0;background:var(--bg-3);z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .8s ease,visibility .8s}
+#loader.done{opacity:0;visibility:hidden}
+#loader .script{font-size:52px;color:var(--gold)}
+.loader-bar{width:180px;height:2px;background:#1e5240;border-radius:2px;overflow:hidden}
+.loader-bar span{display:block;height:100%;width:0;background:var(--gold)}
+
+/* ============ CUSTOM CURSOR ============ */
+.cursor-dot,.cursor-ring{position:fixed;top:0;left:0;pointer-events:none;z-index:999;border-radius:50%;transform:translate(-50%,-50%)}
+.cursor-dot{width:8px;height:8px;background:var(--gold)}
+.cursor-ring{width:36px;height:36px;border:1px solid rgba(226,176,107,.5);transition:width .25s,height .25s,background .25s}
+.cursor-ring.hovering{width:58px;height:58px;background:rgba(226,176,107,.08)}
+@media (hover:none){.cursor-dot,.cursor-ring{display:none}}
+
+/* ============ NAV ============ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 5vw;transition:background .4s,padding .4s,box-shadow .4s;
+}
+nav.scrolled{background:rgba(8,32,24,.85);backdrop-filter:blur(14px);padding:12px 5vw;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.logo{font-family:'Great Vibes',cursive;font-size:34px;color:var(--cream);text-decoration:none;text-shadow:0 4px 20px rgba(0,0,0,.5)}
+.logo em{color:var(--gold);font-style:normal}
+.nav-links{display:flex;gap:34px;list-style:none}
+.nav-links a{color:var(--cream-dim);text-decoration:none;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;position:relative;transition:color .3s}
+.nav-links a::after{content:"";position:absolute;left:0;bottom:-6px;width:0;height:1px;background:var(--gold);transition:width .35s}
+.nav-links a:hover{color:var(--gold)}
+.nav-links a:hover::after{width:100%}
+.btn{
+  display:inline-block;padding:12px 30px;border:1px solid var(--gold);color:var(--gold);
+  text-decoration:none;font-size:12px;letter-spacing:2px;text-transform:uppercase;border-radius:3px;
+  position:relative;overflow:hidden;transition:color .35s;background:transparent;cursor:pointer;font-family:'Poppins',sans-serif;
+}
+.btn::before{content:"";position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.65,0,.35,1);z-index:-1}
+.btn:hover{color:var(--bg-3)}
+.btn:hover::before{transform:scaleX(1)}
+.btn.solid{background:var(--gold);color:var(--bg-3)}
+.btn.solid::before{background:var(--cream)}
+.hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;z-index:110}
+.hamburger span{width:26px;height:2px;background:var(--cream);transition:.35s}
+@media(max-width:860px){
+  .nav-links{position:fixed;inset:0;background:rgba(8,32,24,.97);flex-direction:column;align-items:center;justify-content:center;gap:30px;transform:translateY(-100%);transition:transform .5s cubic-bezier(.7,0,.3,1)}
+  .nav-links.open{transform:translateY(0)}
+  .nav-links a{font-size:20px}
+  .hamburger{display:flex}
+  .hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .hamburger.open span:nth-child(2){opacity:0}
+  .hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  nav .btn{display:none}
+}
+
+/* ============ HERO ============ */
+.hero{
+  min-height:100vh;position:relative;display:flex;align-items:center;
+  padding:130px 5vw 80px;
+  background:radial-gradient(ellipse 90% 70% at 75% 30%,#134534 0%,var(--bg) 60%);
+  overflow:hidden;
+}
+.hero-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center;width:100%;max-width:1400px;margin:0 auto;position:relative;z-index:2}
+.hero-kicker{font-size:13px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:14px}
+.hero-kicker::before{content:"";width:44px;height:1px;background:var(--gold)}
+.hero h1{font-size:clamp(44px,6vw,84px);line-height:1.05;font-weight:600;margin-bottom:8px}
+.hero h1 .script{display:block;font-size:clamp(56px,7.5vw,110px);color:var(--gold);font-weight:400;line-height:1.1;text-shadow:0 8px 40px rgba(226,176,107,.25)}
+.hero p{color:var(--cream-dim);max-width:460px;line-height:1.8;font-size:15px;margin:22px 0 34px;font-weight:300}
+.hero-cta{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.review-chip{display:flex;align-items:center;gap:12px;margin-top:44px}
+.avatars{display:flex}
+.avatars span{width:38px;height:38px;border-radius:50%;border:2px solid var(--bg);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--bg-3)}
+.avatars span:nth-child(1){background:#e2b06b}
+.avatars span:nth-child(2){background:#7fb069;margin-left:-10px}
+.avatars span:nth-child(3){background:#d98e6a;margin-left:-10px}
+.review-chip small{display:block;color:var(--cream-dim);font-size:12px}
+.review-chip b{color:var(--gold);font-size:14px}
+
+.hero-visual{position:relative;height:min(70vh,640px);display:flex;align-items:center;justify-content:center;perspective:1200px}
+.plate-wrap{position:relative;transform-style:preserve-3d;will-change:transform}
+.plate-shadow{position:absolute;left:50%;bottom:-6%;width:78%;height:60px;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(0,0,0,.55),transparent 70%);filter:blur(6px);border-radius:50%}
+.hero-plate{width:min(46vw,540px);max-width:100%;filter:drop-shadow(0 40px 60px rgba(0,0,0,.5))}
+
+.float-ing{position:absolute;transform-style:preserve-3d;will-change:transform;filter:drop-shadow(0 12px 18px rgba(0,0,0,.45))}
+.fi-1{top:2%;right:6%;width:110px}
+.fi-2{bottom:14%;left:-4%;width:130px}
+.fi-3{top:38%;right:-2%;width:70px}
+.fi-4{bottom:-2%;right:22%;width:90px}
+.chili-badge{position:absolute;top:0;right:2%;background:linear-gradient(135deg,#e2b06b,#c98f4a);color:var(--bg-3);padding:10px 18px;border-radius:4px;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:600;box-shadow:0 14px 34px rgba(226,176,107,.35);animation:floaty 5s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(2deg)}}
+.spice{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 35%,#c98f4a,#7a4d22);animation:floaty 6s ease-in-out infinite}
+.spice.s1{width:9px;height:9px;top:12%;left:18%}
+.spice.s2{width:6px;height:6px;top:64%;right:12%;animation-delay:1.2s}
+.spice.s3{width:7px;height:7px;bottom:8%;left:34%;animation-delay:2s}
+.hero-scroll{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--cream-dim);font-size:10px;letter-spacing:3px;text-transform:uppercase;z-index:3}
+.hero-scroll .line{width:1px;height:44px;background:linear-gradient(var(--gold),transparent);animation:scrollLine 1.8s ease-in-out infinite}
+@keyframes scrollLine{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media(max-width:960px){
+  .hero-grid{grid-template-columns:1fr;text-align:center}
+  .hero-kicker{justify-content:center}
+  .hero p{margin-left:auto;margin-right:auto}
+  .hero-cta,.review-chip{justify-content:center}
+  .hero-visual{height:auto;margin-top:30px}
+  .fi-2{left:0}.fi-3{right:0}
+}
+
+/* ============ MARQUEE ============ */
+.marquee{background:var(--bg-3);padding:20px 0;overflow:hidden;border-top:1px solid rgba(226,176,107,.15);border-bottom:1px solid rgba(226,176,107,.15);white-space:nowrap}
+.marquee-track{display:inline-flex;gap:60px;animation:marquee 26s linear infinite}
+.marquee-track span{font-family:'Playfair Display',serif;font-size:20px;color:var(--cream-dim);display:flex;align-items:center;gap:60px}
+.marquee-track i{font-style:normal;color:var(--gold);font-size:14px}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* ============ SECTION SHELL ============ */
+section{position:relative}
+.section-pad{padding:110px 5vw}
+.container{max-width:1300px;margin:0 auto}
+.sec-head{text-align:center;margin-bottom:70px}
+.sec-head .script{font-size:clamp(40px,5vw,64px);color:var(--gold);display:block;margin-bottom:6px}
+.sec-head h2{font-size:clamp(30px,3.6vw,48px);font-weight:600}
+.sec-head p{color:var(--cream-dim);max-width:560px;margin:18px auto 0;line-height:1.8;font-size:14.5px;font-weight:300}
+.orn{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:20px}
+.orn::before,.orn::after{content:"";width:60px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.orn::after{background:linear-gradient(90deg,var(--gold),transparent)}
+.orn svg{width:18px;height:18px;fill:var(--gold)}
+
+/* ============ JOURNEY / MENU ============ */
+.journey{background:linear-gradient(180deg,var(--bg) 0%,var(--bg-2) 100%)}
+.journey-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
+.journey-visual{perspective:1200px;display:flex;justify-content:center}
+.tilt-card{transform-style:preserve-3d;transition:transform .15s ease-out;will-change:transform;position:relative}
+.tilt-card .glow{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(226,176,107,.18),transparent 65%);opacity:0;transition:opacity .3s;pointer-events:none}
+.journey-visual svg{width:min(42vw,480px);max-width:100%;filter:drop-shadow(0 34px 50px rgba(0,0,0,.5))}
+.menu-list{display:flex;flex-direction:column;gap:14px}
+.menu-item{
+  display:flex;align-items:center;gap:18px;padding:18px 20px;border-radius:14px;
+  background:rgba(255,255,255,.03);border:1px solid rgba(226,176,107,.1);
+  transition:transform .35s,background .35s,border-color .35s,box-shadow .35s;cursor:pointer;
+  transform-style:preserve-3d;
+}
+.menu-item:hover{transform:translateX(12px) scale(1.02);background:rgba(226,176,107,.07);border-color:rgba(226,176,107,.4);box-shadow:0 18px 44px rgba(0,0,0,.35)}
+.menu-ico{width:58px;height:58px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#165041,#0c2f25);display:flex;align-items:center;justify-content:center;border:1px solid rgba(226,176,107,.3);transform:translateZ(30px)}
+.menu-ico svg{width:32px;height:32px}
+.menu-item h3{font-size:18px;margin-bottom:4px;font-weight:600}
+.menu-item p{color:var(--cream-dim);font-size:12.5px;line-height:1.6;font-weight:300}
+.menu-item .price{margin-left:auto;font-family:'Playfair Display',serif;font-size:22px;color:var(--gold);white-space:nowrap}
+@media(max-width:900px){.journey-grid{grid-template-columns:1fr;gap:44px}}
+
+/* ============ DISHES ============ */
+.dishes{background:var(--bg-2)}
+.dishes-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:40px;align-items:center}
+.dish{perspective:1400px;display:flex;flex-direction:column;align-items:center;gap:26px}
+.dish svg{width:min(38vw,440px);max-width:100%;filter:drop-shadow(0 36px 54px rgba(0,0,0,.5));transition:transform .5s cubic-bezier(.2,.8,.3,1)}
+.dish:hover svg{transform:translateY(-16px) rotate(-2deg) scale(1.03)}
+.dish-info{text-align:center;max-width:380px}
+.dish-info h3{font-size:26px;margin-bottom:10px}
+.dish-info h3 span{color:var(--gold)}
+.dish-info p{color:var(--cream-dim);font-size:13.5px;line-height:1.8;font-weight:300}
+.dish-tags{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.tag{font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;padding:6px 14px;border-radius:20px;border:1px solid rgba(226,176,107,.4);color:var(--gold)}
+.fork{height:340px;filter:drop-shadow(0 18px 26px rgba(0,0,0,.5));animation:forkFloat 6s ease-in-out infinite}
+@keyframes forkFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-12px) rotate(1.5deg)}}
+@media(max-width:900px){
+  .dishes-grid{grid-template-columns:1fr}
+  .fork{display:none}
+}
+
+/* ============ STATS ============ */
+.stats{background:var(--bg-3);display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:70px 5vw;text-align:center}
+.stat b{font-family:'Playfair Display',serif;font-size:clamp(34px,4vw,54px);color:var(--gold);display:block}
+.stat span{font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:var(--cream-dim)}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+/* ============ FOOTER / CONTACT ============ */
+footer{background:var(--bg-3);border-top:1px solid rgba(226,176,107,.12);padding:90px 5vw 0;position:relative;overflow:hidden}
+.foot-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:50px;max-width:1300px;margin:0 auto}
+.foot-brand .script{font-size:44px;color:var(--gold);display:block;margin-bottom:16px}
+.foot-brand p{color:var(--cream-dim);font-size:13.5px;line-height:1.9;font-weight:300;max-width:300px}
+.socials{display:flex;gap:12px;margin-top:24px}
+.socials a{width:42px;height:42px;border-radius:50%;border:1px solid rgba(226,176,107,.35);display:flex;align-items:center;justify-content:center;transition:.35s}
+.socials a svg{width:17px;height:17px;fill:var(--gold);transition:.35s}
+.socials a:hover{background:var(--gold);transform:translateY(-5px)}
+.socials a:hover svg{fill:var(--bg-3)}
+.foot-col h4{font-size:13px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-bottom:22px;font-family:'Poppins',sans-serif;font-weight:600}
+.foot-col ul{list-style:none;display:flex;flex-direction:column;gap:13px}
+.foot-col a,.foot-col li{color:var(--cream-dim);text-decoration:none;font-size:13.5px;font-weight:300;transition:.3s;display:flex;gap:10px;align-items:flex-start;line-height:1.6}
+.foot-col a:hover{color:var(--gold);padding-left:6px}
+.foot-col svg{width:15px;height:15px;flex:none;margin-top:3px;fill:var(--gold)}
+.foot-bottom{border-top:1px solid rgba(226,176,107,.1);margin-top:70px;padding:24px 5vw;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--cream-dim)}
+.foot-bottom b{color:var(--gold);font-weight:500}
+@media(max-width:900px){.foot-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.foot-grid{grid-template-columns:1fr}}
+
+/* ============ REVEAL ============ */
+.reveal{opacity:0;transform:translateY(50px)}
+
+/* ============ SVG food bits ============ */
+.leaf{transform-origin:center;animation:leafSway 4s ease-in-out infinite}
+@keyframes leafSway{0%,100%{transform:rotate(0deg)}50%{transform:rotate(6deg)}}
+.steam{opacity:0;animation:steamUp 3.4s ease-in-out infinite}
+.steam.d2{animation-delay:1.1s}.steam.d3{animation-delay:2.2s}
+@keyframes steamUp{0%{opacity:0;transform:translateY(6px)}35%{opacity:.55}100%{opacity:0;transform:translateY(-26px)}}
+</style>
+</head>
+<body>
+
+<!-- PRELOADER -->
+<div id="loader">
+  <div class="script">Shokhina</div>
+  <div class="loader-bar"><span id="loadFill"></span></div>
+</div>
+
+<!-- CURSOR -->
+<div class="cursor-dot" id="cDot"></div>
+<div class="cursor-ring" id="cRing"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#home" class="logo">Shokh<em>i</em>na</a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#journey">Menu</a></li>
+    <li><a href="#dishes">Dishes</a></li>
+    <li><a href="#story">Story</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="btn">Book a Table</a>
+  <button class="hamburger" id="hamburger" aria-label="menu"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="home">
+  <div class="hero-grid">
+    <div class="hero-text">
+      <div class="hero-kicker reveal">Est. 2012 · Fine Dining</div>
+      <h1 class="reveal">Our Food
+        <span class="script">Tells a Story</span>
+      </h1>
+      <p class="reveal">Hand-crafted dishes inspired by generations of family recipes. Every plate is a canvas — fresh herbs, slow-cooked sauces and love in every single bite. Come hungry, leave happy.</p>
+      <div class="hero-cta reveal">
+        <a href="#journey" class="btn solid">Explore Menu</a>
+        <a href="#contact" class="btn">Reservation</a>
+      </div>
+      <div class="review-chip reveal">
+        <div class="avatars"><span>A</span><span>R</span><span>S</span></div>
+        <div><b>★★★★★ 4.9</b><small>from 2,400+ happy foodies</small></div>
+      </div>
+    </div>
+
+    <div class="hero-visual" id="heroVisual">
+      <div class="chili-badge">🌶 Chef's Special</div>
+      <div class="plate-wrap" data-depth="18" id="heroPlateWrap">
+        <div class="plate-shadow"></div>
+        <!-- HERO BOWL (SVG) -->
+        <svg class="hero-plate" viewBox="0 0 520 520" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="bowlG" cx="42%" cy="38%" r="75%">
+              <stop offset="0%" stop-color="#3d3d3d"/><stop offset="55%" stop-color="#232323"/><stop offset="100%" stop-color="#101010"/>
+            </radialGradient>
+            <radialGradient id="yolkG" cx="40%" cy="35%" r="80%">
+              <stop offset="0%" stop-color="#ffd66b"/><stop offset="60%" stop-color="#f5a623"/><stop offset="100%" stop-color="#d97b12"/>
+            </radialGradient>
+            <radialGradient id="tomG" cx="38%" cy="32%" r="85%">
+              <stop offset="0%" stop-color="#ff7a59"/><stop offset="100%" stop-color="#c62f1e"/>
+            </radialGradient>
+          </defs>
+          <circle cx="260" cy="260" r="248" fill="url(#bowlG)"/>
+          <circle cx="260" cy="260" r="248" fill="none" stroke="#4a4a4a" stroke-width="3" opacity=".5"/>
+          <circle cx="260" cy="260" r="200" fill="#1a1a1a"/>
+          <!-- salad base -->
+          <g id="saladBase"></g>
+          <!-- chickpeas -->
+          <g fill="#e8c07d" stroke="#b98a45" stroke-width="1.5">
+            <circle cx="180" cy="180" r="11"/><circle cx="330" cy="160" r="10"/><circle cx="150" cy="280" r="10"/>
+            <circle cx="350" cy="300" r="12"/><circle cx="240" cy="140" r="9"/><circle cx="300" cy="360" r="10"/>
+            <circle cx="170" cy="350" r="9"/><circle cx="380" cy="230" r="9"/><circle cx="210" cy="380" r="8"/>
+          </g>
+          <!-- tomato chunks -->
+          <g>
+            <circle cx="150" cy="220" r="26" fill="url(#tomG)"/><circle cx="150" cy="220" r="26" fill="none" stroke="#8f1d10" stroke-width="2" opacity=".4"/>
+            <circle cx="355" cy="205" r="24" fill="url(#tomG)"/>
+            <circle cx="200" cy="330" r="22" fill="url(#tomG)"/>
+            <circle cx="315" cy="330" r="20" fill="url(#tomG)"/>
+            <circle cx="255" cy="165" r="18" fill="url(#tomG)"/>
+          </g>
+          <!-- egg -->
+          <g>
+            <ellipse cx="262" cy="255" rx="72" ry="64" fill="#fdf6e3"/>
+            <ellipse cx="262" cy="255" rx="72" ry="64" fill="none" stroke="#e8dcc0" stroke-width="3"/>
+            <circle cx="262" cy="258" r="34" fill="url(#yolkG)"/>
+            <ellipse cx="252" cy="246" rx="10" ry="7" fill="#ffe9a8" opacity=".8"/>
+          </g>
+          <!-- herbs -->
+          <g fill="#4e9a51" id="herbsHero"></g>
+          <!-- pepper flakes -->
+          <g fill="#5c3317">
+            <circle cx="205" cy="215" r="3"/><circle cx="315" cy="240" r="3"/><circle cx="235" cy="320" r="3"/>
+            <circle cx="300" cy="290" r="2.5"/><circle cx="175" cy="255" r="2.5"/><circle cx="340" cy="265" r="3"/>
+          </g>
+        </svg>
+      </div>
+      <!-- floating ingredients -->
+      <svg class="float-ing fi-1" data-depth="34" viewBox="0 0 100 120"><path d="M50 10 C72 10 88 32 88 58 C88 88 70 112 50 112 C30 112 12 88 12 58 C12 32 28 10 50 10Z" fill="#c62f1e"/><path d="M50 18 C68 18 80 36 80 58 C80 84 66 104 50 104 C34 104 20 84 20 58 C20 36 32 18 50 18Z" fill="#e8492f"/><path d="M50 24 C50 24 50 100 50 100" stroke="#8f1d10" stroke-width="3" fill="none"/><path d="M32 40 Q50 50 68 40 M28 60 Q50 70 72 60 M32 80 Q50 90 68 80" stroke="#8f1d10" stroke-width="2.5" fill="none"/><path d="M50 6 Q56 -2 64 4" stroke="#3f7d3a" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+      <svg class="float-ing fi-2" data-depth="26" viewBox="0 0 130 110"><g class="leaf"><path d="M65 8 C100 8 122 34 122 55 C122 78 96 102 65 102 C34 102 8 78 8 55 C8 34 30 8 65 8Z" fill="#4e9a51"/><path d="M65 16 L65 96 M65 34 L38 24 M65 34 L92 24 M65 56 L34 46 M65 56 L96 46 M65 78 L40 68 M65 78 L90 68" stroke="#2e6b30" stroke-width="3" fill="none"/></g></svg>
+      <svg class="float-ing fi-3" data-depth="42" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="#7a4d22"/><circle cx="40" cy="40" r="26" fill="#c98f4a"/><g fill="#5c3317"><circle cx="30" cy="32" r="4"/><circle cx="48" cy="28" r="4"/><circle cx="54" cy="46" r="4"/><circle cx="34" cy="52" r="4"/><circle cx="44" cy="42" r="4"/></g></svg>
+      <svg class="float-ing fi-4" data-depth="30" viewBox="0 0 90 90"><path d="M45 6 C58 6 70 18 70 34 C70 52 58 68 45 68 C32 68 20 52 20 34 C20 18 32 6 45 6Z" fill="#e8492f"/><path d="M45 12 L45 62" stroke="#8f1d10" stroke-width="3"/><ellipse cx="45" cy="34" rx="9" ry="12" fill="#f4b942"/></svg>
+      <span class="spice s1" data-depth="50"></span>
+      <span class="spice s2" data-depth="55"></span>
+      <span class="spice s3" data-depth="48"></span>
+    </div>
+  </div>
+  <div class="hero-scroll"><span>Scroll</span><div class="line"></div></div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee">
+  <div class="marquee-track" id="marqueeTrack">
+    <span>Fresh Ingredients <i>✦</i> Hand Crafted <i>✦</i> Farm to Table <i>✦</i> Wood Fired <i>✦</i> Family Recipes <i>✦</i> Since 2012 <i>✦</i></span>
+    <span>Fresh Ingredients <i>✦</i> Hand Crafted <i>✦</i> Farm to Table <i>✦</i> Wood Fired <i>✦</i> Family Recipes <i>✦</i> Since 2012 <i>✦</i></span>
+  </div>
+</div>
+
+<!-- ================= JOURNEY / MENU ================= -->
+<section class="journey section-pad" id="journey">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="script">Our Food Journey</span>
+      <h2>Signature Dishes, Honest Cooking</h2>
+      <p>Three generations of recipes, refined in our kitchen every single day. Slow food, fast smiles.</p>
+      <div class="orn"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.2H22l-6 4.6 2.3 7.2-6.3-4.5-6.3 4.5L8 13.8 2 9.2h7.6z"/></svg></div>
+    </div>
+    <div class="journey-grid">
+      <div class="journey-visual reveal">
+        <div class="tilt-card" id="tiltCard">
+          <div class="glow"></div>
+          <!-- GRAIN BOWL PLATE (SVG) -->
+          <svg viewBox="0 0 520 520" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="plateW" cx="42%" cy="36%" r="80%">
+                <stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#f0ead9"/><stop offset="100%" stop-color="#cfc6ad"/>
+              </radialGradient>
+              <radialGradient id="plateIn" cx="45%" cy="42%" r="75%">
+                <stop offset="0%" stop-color="#fbf7ec"/><stop offset="100%" stop-color="#e4dcc6"/>
+              </radialGradient>
+              <radialGradient id="tomG2" cx="38%" cy="32%" r="85%">
+                <stop offset="0%" stop-color="#ff7a59"/><stop offset="100%" stop-color="#c62f1e"/>
+              </radialGradient>
+            </defs>
+            <circle cx="260" cy="260" r="248" fill="url(#plateW)"/>
+            <circle cx="260" cy="260" r="200" fill="url(#plateIn)"/>
+            <circle cx="260" cy="260" r="248" fill="none" stroke="#b8ad8f" stroke-width="2" opacity=".6"/>
+            <!-- grain pile -->
+            <g id="grainPile"></g>
+            <!-- roasted tomatoes -->
+            <circle cx="160" cy="190" r="30" fill="url(#tomG2)"/><circle cx="160" cy="190" r="30" fill="none" stroke="#8f1d10" stroke-width="2" opacity=".35"/>
+            <circle cx="355" cy="180" r="26" fill="url(#tomG2)"/>
+            <circle cx="375" cy="300" r="28" fill="url(#tomG2)"/>
+            <circle cx="150" cy="320" r="24" fill="url(#tomG2)"/>
+            <!-- herbs -->
+            <g fill="#3f7d3a" id="herbsJourney"></g>
+            <!-- pomegranate -->
+            <g fill="#b3123f"><circle cx="210" cy="150" r="6"/><circle cx="230" cy="142" r="6"/><circle cx="320" cy="150" r="6"/><circle cx="140" cy="250" r="6"/><circle cx="390" cy="250" r="6"/><circle cx="250" cy="390" r="6"/></g>
+          </svg>
+        </div>
+      </div>
+      <div class="menu-list">
+        <div class="menu-item reveal">
+          <div class="menu-ico"><svg viewBox="0 0 64 64"><ellipse cx="32" cy="38" rx="26" ry="14" fill="#e2b06b"/><path d="M14 34 Q32 20 50 34" stroke="#c98f4a" stroke-width="4" fill="none"/><circle cx="32" cy="30" r="6" fill="#c62f1e"/></svg></div>
+          <div><h3>Truffle Grain Bowl</h3><p>Wild rice, roasted cherry tomato, pomegranate &amp; fresh herbs.</p></div>
+          <div class="price">$18</div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="menu-ico"><svg viewBox="0 0 64 64"><path d="M10 40 Q32 18 54 40 L50 48 Q32 34 14 48Z" fill="#e8492f"/><path d="M10 40 Q32 26 54 40" stroke="#8f1d10" stroke-width="3" fill="none"/><ellipse cx="32" cy="40" rx="7" ry="4" fill="#f4b942"/></svg></div>
+          <div><h3>Sunrise Egg Salad</h3><p>Soft egg, chickpea, smoked paprika &amp; garden greens.</p></div>
+          <div class="price">$14</div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="menu-ico"><svg viewBox="0 0 64 64"><path d="M12 34 Q20 20 28 34 Q36 20 44 34 Q52 20 56 34" stroke="#e8c07d" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="32" cy="42" r="7" fill="#c62f1e"/></svg></div>
+          <div><h3>Handmade Pasta</h3><p>Fresh tagliatelle, slow tomato sauce &amp; aged parmesan.</p></div>
+          <div class="price">$21</div>
+        </div>
+        <div class="menu-item reveal">
+          <div class="menu-ico"><svg viewBox="0 0 64 64"><circle cx="32" cy="36" r="20" fill="#f3e3b3"/><circle cx="26" cy="32" r="6" fill="#e8492f"/><circle cx="40" cy="38" r="6" fill="#e8492f"/><path d="M24 20 Q26 10 32 8 M34 20 Q38 12 44 12" stroke="#4e9a51" stroke-width="4" fill="none" stroke-linecap="round"/></svg></div>
+          <div><h3>Velvet Soup du Jour</h3><p>Seasonal vegetables, cream swirl &amp; toasted seeds.</p></div>
+          <div class="price">$12</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DISHES ================= -->
+<section class="dishes section-pad" id="dishes">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="script">From Our Kitchen</span>
+      <h2>Two Plates, One Passion</h2>
+      <div class="orn"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.2H22l-6 4.6 2.3 7.2-6.3-4.5-6.3 4.5L8 13.8 2 9.2h7.6z"/></svg></div>
+    </div>
+    <div class="dishes-grid">
+      <!-- PASTA -->
+      <div class="dish reveal">
+        <svg viewBox="0 0 520 520">
+          <defs>
+            <radialGradient id="plateW2" cx="42%" cy="36%" r="80%"><stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#f0ead9"/><stop offset="100%" stop-color="#cfc6ad"/></radialGradient>
+            <radialGradient id="meatG" cx="40%" cy="35%" r="85%"><stop offset="0%" stop-color="#b25f3a"/><stop offset="100%" stop-color="#6e3218"/></radialGradient>
+          </defs>
+          <circle cx="260" cy="260" r="248" fill="url(#plateW2)"/>
+          <circle cx="260" cy="260" r="205" fill="#f7f2e4"/>
+          <circle cx="260" cy="260" r="248" fill="none" stroke="#b8ad8f" stroke-width="2" opacity=".6"/>
+          <!-- pasta nest -->
+          <g stroke="#e8c07d" stroke-width="9" fill="none" stroke-linecap="round" id="pastaNest"></g>
+          <circle cx="260" cy="262" r="96" fill="#efd28a" opacity=".28"/>
+          <!-- meatballs -->
+          <circle cx="215" cy="225" r="34" fill="url(#meatG)"/><circle cx="205" cy="215" r="10" fill="#d98a5e" opacity=".6"/>
+          <circle cx="300" cy="290" r="32" fill="url(#meatG)"/><circle cx="290" cy="280" r="9" fill="#d98a5e" opacity=".6"/>
+          <circle cx="280" cy="205" r="28" fill="url(#meatG)"/>
+          <!-- sauce dots -->
+          <g fill="#c62f1e"><circle cx="180" cy="280" r="8"/><circle cx="330" cy="240" r="7"/><circle cx="240" cy="330" r="7"/><circle cx="315" cy="320" r="6"/></g>
+          <!-- herbs & parmesan -->
+          <g fill="#3f7d3a"><ellipse class="leaf" cx="190" cy="190" rx="14" ry="7" transform="rotate(-30 190 190)"/><ellipse class="leaf" cx="330" cy="180" rx="13" ry="7" transform="rotate(20 330 180)"/><ellipse class="leaf" cx="350" cy="330" rx="14" ry="7" transform="rotate(50 350 330)"/></g>
+          <g fill="#ffffff" opacity=".85"><circle cx="230" cy="255" r="3.5"/><circle cx="290" cy="240" r="3"/><circle cx="260" cy="300" r="3.5"/><circle cx="200" cy="300" r="3"/><circle cx="315" cy="275" r="3"/></g>
+          <!-- steam -->
+          <g stroke="#ffffff" stroke-width="5" stroke-linecap="round" fill="none">
+            <path class="steam" d="M220 150 Q215 130 222 112"/>
+            <path class="steam d2" d="M260 140 Q255 118 262 100"/>
+            <path class="steam d3" d="M300 150 Q295 130 302 112"/>
+          </g>
+        </svg>
+        <div class="dish-info">
+          <h3>Nonna's <span>Tagliatelle</span></h3>
+          <p>Hand-rolled pasta tossed in a slow-simmered tomato ragù, topped with herb-fed meatballs and snow of aged parmesan.</p>
+          <div class="dish-tags"><span class="tag">Bestseller</span><span class="tag">Wood-fired</span><span class="tag">Serves 1–2</span></div>
+        </div>
+      </div>
+      <!-- FORK -->
+      <svg class="fork reveal" viewBox="0 0 60 340">
+        <defs><linearGradient id="metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#d9d4c5"/><stop offset="45%" stop-color="#f7f3e6"/><stop offset="100%" stop-color="#a8a494"/></linearGradient></defs>
+        <g fill="url(#metal)">
+          <rect x="18" y="118" width="24" height="8" rx="4"/>
+          <path d="M20 126 L40 126 L38 300 Q38 326 30 326 Q22 326 22 300 Z"/>
+          <path d="M14 18 Q14 112 22 122 L26 122 Q20 100 20 18 Z"/>
+          <path d="M27 18 Q27 112 30 122 Q33 112 33 18 Z"/>
+          <path d="M40 18 Q40 100 34 122 L38 122 Q46 112 46 18 Z"/>
+        </g>
+      </svg>
+      <!-- SOUP -->
+      <div class="dish reveal">
+        <svg viewBox="0 0 520 520">
+          <defs>
+            <radialGradient id="plateW3" cx="42%" cy="36%" r="80%"><stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#f0ead9"/><stop offset="100%" stop-color="#cfc6ad"/></radialGradient>
+            <radialGradient id="soupG" cx="45%" cy="40%" r="80%"><stop offset="0%" stop-color="#f7ecc8"/><stop offset="70%" stop-color="#efdc9e"/><stop offset="100%" stop-color="#d9bf7e"/></radialGradient>
+          </defs>
+          <circle cx="260" cy="260" r="248" fill="url(#plateW3)"/>
+          <circle cx="260" cy="260" r="212" fill="#f7f2e4"/>
+          <circle cx="260" cy="265" r="182" fill="url(#soupG)"/>
+          <circle cx="260" cy="260" r="248" fill="none" stroke="#b8ad8f" stroke-width="2" opacity=".6"/>
+          <!-- cream swirl -->
+          <path d="M170 250 Q210 200 275 215 Q340 230 345 285 Q348 330 295 345 Q235 360 200 320 Q172 288 190 258" stroke="#fbf5e0" stroke-width="14" fill="none" stroke-linecap="round" opacity=".9"/>
+          <!-- roasted veg -->
+          <circle cx="215" cy="230" r="24" fill="url(#tomG2)"/><circle cx="315" cy="255" r="22" fill="url(#tomG2)"/><circle cx="260" cy="330" r="20" fill="url(#tomG2)"/>
+          <ellipse cx="300" cy="205" rx="24" ry="14" fill="#e8923c" transform="rotate(-20 300 205)"/>
+          <ellipse cx="195" cy="305" rx="20" ry="12" fill="#e8923c" transform="rotate(30 195 305)"/>
+          <!-- herbs -->
+          <g fill="#3f7d3a"><ellipse class="leaf" cx="245" cy="180" rx="15" ry="8" transform="rotate(-15 245 180)"/><ellipse class="leaf" cx="345" cy="315" rx="14" ry="8" transform="rotate(40 345 315)"/><ellipse class="leaf" cx="180" cy="260" rx="13" ry="7" transform="rotate(-60 180 260)"/></g>
+          <g fill="#ffffff" opacity=".85"><circle cx="250" cy="270" r="3.5"/><circle cx="290" cy="300" r="3"/><circle cx="225" cy="340" r="3"/></g>
+          <!-- seeds -->
+          <g fill="#8a6d3b"><circle cx="330" cy="225" r="3"/><circle cx="185" cy="245" r="3"/><circle cx="310" cy="345" r="3"/><circle cx="235" cy="205" r="3"/></g>
+          <g stroke="#ffffff" stroke-width="5" stroke-linecap="round" fill="none">
+            <path class="steam" d="M220 130 Q215 110 222 92"/>
+            <path class="steam d2" d="M260 120 Q255 98 262 80"/>
+            <path class="steam d3" d="M300 130 Q295 110 302 92"/>
+          </g>
+        </svg>
+        <div class="dish-info">
+          <h3>Harvest <span>Velvet Soup</span></h3>
+          <p>Slow-roasted seasonal vegetables blended into silk, finished with cream, toasted seeds and garden herbs.</p>
+          <div class="dish-tags"><span class="tag">Vegetarian</span><span class="tag">Gluten-free</span><span class="tag">Daily Fresh</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STATS ================= -->
+<div class="stats" id="story">
+  <div class="stat reveal"><b data-count="14">0</b><span>Years of Taste</span></div>
+  <div class="stat reveal"><b data-count="86">0</b><span>Signature Dishes</span></div>
+  <div class="stat reveal"><b data-count="52">0</b><span>Expert Chefs</span></div>
+  <div class="stat reveal"><b data-count="2400">0</b><span>Happy Reviews</span></div>
+</div>
+
+<!-- ================= FOOTER ================= -->
+<footer id="contact">
+  <div class="foot-grid">
+    <div class="foot-brand reveal">
+      <span class="script">Shokhina</span>
+      <p>A family kitchen turned fine-dining house. We cook the way our grandmother did — patiently, generously, and always with the freshest harvest of the season.</p>
+      <div class="socials">
+        <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 22 12z"/></svg></a>
+        <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.9.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9-.1-1.3-.1-1.6-.1-4.8s0-3.6.1-4.8C2.4 4 4 2.4 7.2 2.3c1.2-.1 1.6-.1 4.8-.1zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zm5.2-9.6a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg></a>
+        <a href="#" aria-label="Twitter"><svg viewBox="0 0 24 24"><path d="M23 4.9c-.8.4-1.7.6-2.6.8a4.5 4.5 0 0 0 2-2.5c-.9.5-1.9.9-2.9 1.1a4.5 4.5 0 0 0-7.7 4.1A12.8 12.8 0 0 1 2.5 3.7a4.5 4.5 0 0 0 1.4 6A4.4 4.4 0 0 1 1.8 9v.1a4.5 4.5 0 0 0 3.6 4.4 4.5 4.5 0 0 1-2 .1 4.5 4.5 0 0 0 4.2 3.1A9 9 0 0 1 1 18.6a12.7 12.7 0 0 0 6.9 2c8.3 0 12.8-6.9 12.8-12.8v-.6c.9-.6 1.6-1.4 2.3-2.3z"/></svg></a>
+        <a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M23 7.2s-.2-1.6-.9-2.3c-.9-.9-1.9-.9-2.4-1C16.6 3.6 12 3.6 12 3.6s-4.6 0-7.7.3c-.5.1-1.5.1-2.4 1-.7.7-.9 2.3-.9 2.3S.8 9.1.8 11v1.8c0 1.9.2 3.8.2 3.8s.2 1.6.9 2.3c.9.9 2 .9 2.5 1 1.8.2 7.6.3 7.6.3s4.6 0 7.7-.4c.5-.1 1.5-.1 2.4-1 .7-.7.9-2.3.9-2.3s.2-1.9.2-3.8V11c0-1.9-.2-3.8-.2-3.8zM9.8 15V8.4l6.2 3.3-6.2 3.3z"/></svg></a>
+      </div>
+    </div>
+    <div class="foot-col reveal">
+      <h4>Contact</h4>
+      <ul>
+        <li><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg> 24 Green Avenue, Foodie District, Dhaka 1212</li>
+        <li><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.2.4 2.5.6 3.8.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.6.6 3.8.1.3 0 .7-.2 1l-2.3 2z"/></svg> +880 1700 000 000</li>
+        <li><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg> hello@shokhina.com</li>
+      </ul>
+    </div>
+    <div class="foot-col reveal">
+      <h4>Opening Hours</h4>
+      <ul>
+        <li>Mon – Thu: 11:00 – 22:00</li>
+        <li>Fri – Sat: 11:00 – 23:30</li>
+        <li>Sunday: 12:00 – 21:00</li>
+        <li style="color:var(--gold)">Kitchen closes 30 min before</li>
+      </ul>
+    </div>
+    <div class="foot-col reveal">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="#home">Home</a></li>
+        <li><a href="#journey">Our Menu</a></li>
+        <li><a href="#dishes">Signature Dishes</a></li>
+        <li><a href="#story">Our Story</a></li>
+        <li><a href="#contact">Reservations</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 <b>Shokhina</b> — Crafted with passion &amp; fresh ingredients.</span>
+    <span>Demo showcase · Made for client preview</span>
+  </div>
+</footer>
+
+<script>
+/* ---------- Preloader ---------- */
+(function(){
+  const fill=document.getElementById('loadFill');
+  let p=0;
+  const t=setInterval(()=>{
+    p+=Math.random()*22;
+    if(p>=100){p=100;clearInterval(t);
+      setTimeout(()=>{document.getElementById('loader').classList.add('done');startHero();},250);}
+    fill.style.width=p+'%';
+  },140);
+})();
+
+gsap.registerPlugin(ScrollTrigger);
+
+/* ---------- Nav ---------- */
+const nav=document.getElementById('nav');
+addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>40));
+const ham=document.getElementById('hamburger'),links=document.getElementById('navLinks');
+ham.addEventListener('click',()=>{ham.classList.toggle('open');links.classList.toggle('open');});
+links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{ham.classList.remove('open');links.classList.remove('open');}));
+
+/* ---------- Custom cursor ---------- */
+const dot=document.getElementById('cDot'),ring=document.getElementById('cRing');
+let mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
+addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.transform=`translate(${mx-4}px,${my-4}px)`;});
+(function loop(){rx+=(mx-rx)*.16;ry+=(my-ry)*.16;ring.style.transform=`translate(${rx-18}px,${ry-18}px)`;requestAnimationFrame(loop);})();
+document.querySelectorAll('a,button,.menu-item,.dish').forEach(el=>{
+  el.addEventListener('mouseenter',()=>ring.classList.add('hovering'));
+  el.addEventListener('mouseleave',()=>ring.classList.remove('hovering'));
+});
+
+/* ---------- Hero 3D mouse parallax ---------- */
+const heroVisual=document.getElementById('heroVisual');
+const plateWrap=document.getElementById('heroPlateWrap');
+const layers=heroVisual.querySelectorAll('[data-depth]');
+let tx=0,ty=0,cx=0,cy=0;
+heroVisual.addEventListener('mousemove',e=>{
+  const r=heroVisual.getBoundingClientRect();
+  tx=(e.clientX-r.left)/r.width-.5; ty=(e.clientY-r.top)/r.height-.5;
+});
+heroVisual.addEventListener('mouseleave',()=>{tx=0;ty=0;});
+(function par(){
+  cx+=(tx-cx)*.06; cy+=(ty-cy)*.06;
+  layers.forEach(el=>{
+    const d=+el.dataset.depth;
+    el.style.transform=`translate3d(${-cx*d}px,${-cy*d}px,${d*2}px)`;
+  });
+  plateWrap.style.transform=`rotateY(${cx*14}deg) rotateX(${-cy*12}deg)`;
+  requestAnimationFrame(par);
+})();
+
+/* ---------- Floating idle motion for ingredients ---------- */
+document.querySelectorAll('.float-ing').forEach((el,i)=>{
+  gsap.to(el,{y:'+=16',rotation:i%2?6:-6,duration:3+i*.6,yoyo:true,repeat:-1,ease:'sine.inOut'});
+});
+
+/* ---------- Hero intro timeline ---------- */
+function startHero(){
+  gsap.fromTo('.hero-text .reveal',{opacity:0,y:40},{opacity:1,y:0,duration:1,stagger:.14,ease:'power3.out'});
+  gsap.fromTo('#heroPlateWrap',{opacity:0,scale:.7,rotation:-14},{opacity:1,scale:1,rotation:0,duration:1.4,ease:'elastic.out(1,.65)',delay:.2});
+  gsap.fromTo('.float-ing,.spice,.chili-badge',{opacity:0,scale:0},{opacity:1,scale:1,duration:.8,stagger:.08,ease:'back.out(2)',delay:.6});
+}
+
+/* ---------- Scroll reveals ---------- */
+document.querySelectorAll('section .reveal, .stats .reveal, footer .reveal').forEach(el=>{
+  gsap.fromTo(el,{opacity:0,y:50},{
+    opacity:1,y:0,duration:1,ease:'power3.out',
+    scrollTrigger:{trigger:el,start:'top 88%'}
+  });
+});
+
+/* ---------- Tilt card (journey plate) ---------- */
+const tiltCard=document.getElementById('tiltCard');
+const glow=tiltCard.querySelector('.glow');
+tiltCard.parentElement.addEventListener('mousemove',e=>{
+  const r=tiltCard.getBoundingClientRect();
+  const px=(e.clientX-r.left)/r.width-.5, py=(e.clientY-r.top)/r.height-.5;
+  tiltCard.style.transform=`rotateY(${px*16}deg) rotateX(${-py*16}deg) scale(1.04)`;
+  glow.style.opacity=1;
+});
+tiltCard.parentElement.addEventListener('mouseleave',()=>{
+  tiltCard.style.transform='rotateY(0) rotateX(0) scale(1)';glow.style.opacity=0;
+});
+
+/* ---------- Counter animation ---------- */
+document.querySelectorAll('[data-count]').forEach(el=>{
+  const target=+el.dataset.count;
+  ScrollTrigger.create({
+    trigger:el,start:'top 90%',once:true,
+    onEnter:()=>gsap.fromTo(el,{innerText:0},{innerText:target,duration:2,ease:'power2.out',snap:{innerText:1},
+      onUpdate:function(){el.textContent=Math.round(+el.textContent)+(target>=1000?'+':'')}})
+  });
+});
+
+/* ---------- Procedural SVG food details ---------- */
+(function buildSalad(){
+  const g=document.getElementById('saladBase');
+  let s='';
+  const cols=['#2e6b30','#3f7d3a','#4e9a51','#67b35f'];
+  for(let i=0;i<46;i++){
+    const a=Math.random()*Math.PI*2, r=Math.random()*140;
+    const x=260+Math.cos(a)*r*.95, y=262+Math.sin(a)*r*.9;
+    const w=16+Math.random()*22, h=9+Math.random()*10, rot=Math.random()*360;
+    s+=`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${w.toFixed(0)}" ry="${h.toFixed(0)}" fill="${cols[i%4]}" transform="rotate(${rot.toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})" opacity=".92"/>`;
+  }
+  g.innerHTML=s;
+  const h=document.getElementById('herbsHero');
+  let hs='';
+  for(let i=0;i<10;i++){
+    const a=Math.random()*Math.PI*2,r=60+Math.random()*120;
+    const x=260+Math.cos(a)*r,y=260+Math.sin(a)*r;
+    hs+=`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="16" ry="8" fill="#3f7d3a" transform="rotate(${Math.random()*360|0} ${x.toFixed(0)} ${y.toFixed(0)})"/>`;
+  }
+  h.innerHTML=hs;
+})();
+(function buildGrain(){
+  const g=document.getElementById('grainPile');
+  const cols=['#e8d9a8','#dcc488','#cbb271','#f0e2b8'];
+  let s=`<ellipse cx="260" cy="262" rx="130" ry="115" fill="#e3d099"/>`;
+  for(let i=0;i<90;i++){
+    const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*112;
+    const x=260+Math.cos(a)*r, y=262+Math.sin(a)*r*.85;
+    const w=11+Math.random()*9,h=6+Math.random()*4,rot=Math.random()*360;
+    s+=`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${w.toFixed(0)}" ry="${h.toFixed(0)}" fill="${cols[i%4]}" transform="rotate(${rot.toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`;
+  }
+  g.innerHTML=s;
+  const h=document.getElementById('herbsJourney');
+  let hs='';
+  const spots=[[200,160],[340,150],[380,260],[150,230],[300,380],[190,380],[360,360],[130,180]];
+  spots.forEach(([x,y])=>{
+    hs+=`<ellipse class="leaf" cx="${x}" cy="${y}" rx="17" ry="9" transform="rotate(${Math.random()*360|0} ${x} ${y})"/>`;
+  });
+  h.innerHTML=hs;
+})();
+(function buildPasta(){
+  const g=document.getElementById('pastaNest');
+  let s='';
+  for(let i=0;i<26;i++){
+    const a=Math.random()*Math.PI*2, r=30+Math.random()*75;
+    const x=260+Math.cos(a)*r, y=262+Math.sin(a)*r*.85;
+    const len=55+Math.random()*55, rot=Math.random()*360;
+    s+=`<line x1="${(x-len/2).toFixed(0)}" y1="${y.toFixed(0)}" x2="${(x+len/2).toFixed(0)}" y2="${y.toFixed(0)}" transform="rotate(${rot.toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})" opacity=".95"/>`;
+  }
+  g.innerHTML=s;
+})();
+
+/* ---------- Magnetic buttons ---------- */
+document.querySelectorAll('.btn').forEach(b=>{
+  b.addEventListener('mousemove',e=>{
+    const r=b.getBoundingClientRect();
+    gsap.to(b,{x:(e.clientX-r.left-r.width/2)*.25,y:(e.clientY-r.top-r.height/2)*.35,duration:.3});
+  });
+  b.addEventListener('mouseleave',()=>gsap.to(b,{x:0,y:0,duration:.5,ease:'elastic.out(1,.4)'}));
+});
+</script>
+</body>
+</html>
